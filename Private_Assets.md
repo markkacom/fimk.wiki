@@ -1,6 +1,6 @@
 #Private Assets
 
-In order to change the current (1.4.12) NXT AE implementation to enable for Private Assets that support a custom fee paid per order and per trade to the asset issuer, the following changes have to be made.
+In order to change the current (FIM 0.4 is based on 1.4.12) FIM/NXT AE implementation to enable for Private Assets that support a custom fee paid per order and per trade to the asset issuer, the following changes have to be made.
 
 #What are Private Assets?
 
