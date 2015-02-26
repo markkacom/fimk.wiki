@@ -2,7 +2,7 @@
 
 In order to change the current (1.4.12) NXT AE implementation to enable for Private Assets that support a custom fee paid per order and per trade to the asset issuer, the following changes have to be made.
 
-##What are Private Assets?
+#What are Private Assets?
 
 A private asset is an asset designed for use in financial institutions. The control of who can buy. sell, transfer or receive the asset is with the asset issuer. The asset issuer can at any time add or remove accounts to the list of 'allowed' accounts. The fee paid for placing orders and for each trade can be set by the asset issuer as a percentage of the sum and this fee will be paid to the asset issuer.
 Database
@@ -39,11 +39,11 @@ asset_id BIGINT NOT NULL, quantity BIGINT NOT NULL, unconfirmed_quantity BIGINT 
 height INT NOT NULL, latest BOOLEAN NOT NULL DEFAULT TRUE)
 ```
 
-##Asset Issuance Transaction
+#Asset Issuance Transaction
 
 The asset issuance transaction lives at `n.T.C.ASSET_ISSUANCE` and is a decendant class of `TransactionType` which is in the file TransactionType.java. `TransactionType` instances define the behavior of what happens when a transaction becomes unconfirmed, confirmed or becomes unapplied (removed).
 
-###TransactionType Methods
+##TransactionType Methods
 
 This is a short overview of the various TransactionType methods and what they are supposed to do.
 
@@ -71,13 +71,13 @@ Create the asset in the database (Asset.addAsset(transaction, attachment);)<br>
 Assign the asset balance to the sender account</td></tr>
 </table>
 
-##Enforcing Private Status
+#Enforcing Private Status
 
 In order to enforce the private setting of an asset which means the accounts allowed to place buy orders, sell orders and to transfer the asset must be on a white list we must adjust the respective TransactionType's for those actions. 
 
-Transactions are deemed valid if a call to TransactionType.validateAttachment(Transaction transaction) does not throw an error. TransactionType.validateAttachment is called on it's turn from TransactionImpl.validate() and that is called from nxt.BlockchainProcessorImpl.pushBlock(BlockImpl) and nxt.BlockchainProcessorImpl.scan(int, boolean) among others.
+Transactions are deemed valid if a call to `TransactionType.validateAttachment(Transaction transaction)` does not throw an error. `TransactionType.validateAttachment` is called on it's turn from `TransactionImpl.validate()` and that is called from `nxt.BlockchainProcessorImpl.pushBlock(BlockImpl)` and `nxt.BlockchainProcessorImpl.scan(int, boolean)` among others.
 
-Before the test in TransactionType.validateAttachment there is the call to  TransactionType.applyAttachmentUnconfirmed() which validates the unconfirmed status of this transaction and is called when the transaction is first received from other peers as an unconfirmed transaction (nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction)) and when a new block is received from a peer (the transaction is within that new block).
+Before the test in `TransactionType.validateAttachment` there is the call to  `TransactionType.applyAttachmentUnconfirmed()` which validates the unconfirmed status of this transaction and is called when the transaction is first received from other peers as an unconfirmed transaction (`nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction)`) and when a new block is received from a peer (the transaction is within that new block).
 
 These list the various involved implementation classes.
 
@@ -98,7 +98,7 @@ sender must be on whitelist</td></tr>
 <tr><td>Cancel sell order</td><td>This can remain as is since normal rules can remain</td></tr>
 </table>
 
-##Private Asset Allowed Accounts
+#Private Asset Allowed Accounts
 
 Per private asset there must be a list of whitelisted accounts. Accounts on this list are allowed to transfer, receive, buy and sell the private asset. The list in its physical form will be a versioned entity (NXT core component) database table that holds entries saying which account is or is not whitelisted for which asset and at what height.
 
@@ -116,7 +116,7 @@ A harder question is what to do with existing orders from an account that is bei
 
 The logic that needs to be applied upon blacklisting accounts is similar as that in both n.T.C.ASK_ORDER_CANCELLATION.applyAttachment(Transaction, Account, Account) and n.T.C.BID_ORDER_CANCELLATION.applyAttachment(Transaction, Account, Account).
 
-##Custom Order Fee
+#Custom Order Fee
 
 Another requirement is that the asset issuer can set a fixed order fee/price that has to be paid from the account placing the order to the issuer. The standard fee that applies to all transactions and which is paid to the block forger remains as is. Only the extra costs are paid to the asset issuer.
 
@@ -128,12 +128,12 @@ The actual transfer of funds from the order placer to the asset issuer should ta
 
 And finally clean up after locking of funds because of added unconfirmed and going to state removed unconfirmed must take place in n.T.C..ASK_ORDER_PLACEMENT.undoAttachmentUnconfirmed() and n.T.C.BID_ORDER_PLACEMENT.undoAttachmentUnconfirmed()
 
-###Order Fee Sample
+##Order Fee Sample
 
 In this sample a user enters a buy order for 10 assets at 2 FIM each, currently the order fee is set at 1%. He pays the standard 0.1 FIM transaction fee plus 1% of the order total (10 * 2 = 20 order total) which is 0.2 FIM. 
 So in total he requires 20.3 FIM. And 0.2 FIM is paid to the asset issuer.
 
-##Custom Trade Fee
+#Custom Trade Fee
 
 Another requirement is that a custom changeable fee (as percentage) can be set for each trade. 
 
@@ -143,7 +143,7 @@ The actual transfer of assets for FIM takes place in the nxt.Order.matchOrders(l
 
 _This feature can be skipped for this iteration. In a next stadium this will be added._
 
-##Storing Private Asset Details
+#Storing Private Asset Details
 
 The order fee and trade fee for an asset must be stored in the database and must be inserted and updated in that database.
 
@@ -180,7 +180,7 @@ To calculate the amount of NQT or the QNT of an asset apply the following formul
 
 * **(AMOUNT / 100,000,000) * PERCENTAGE = SHARE**
 
-###Sample calculations:
+##Sample calculations:
 
 Get 5% (5,000,000) from order total of 100 FIM<br>
 &nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100 FIM<br>
