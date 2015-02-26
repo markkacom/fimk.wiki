@@ -49,22 +49,21 @@ This is a short overview of the various TransactionType methods and what they ar
 
 <table>
 <tr><td>Method</td><td>Description</td></tr>
-<tr><td>applyUnconfirmed</td><td>Called from `TransactionImpl.applyUnconfirmed`.<br>Which is called from `nxt.BlockchainProcessorImpl.accept(BlockImpl)` and from `nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction)`.
+<tr><td>applyUnconfirmed</td><td>Called from TransactionImpl.applyUnconfirmed.<br><br>Which is called from `nxt.BlockchainProcessorImpl.accept(BlockImpl)` and from `nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction)`.
 <br><br>
 What it does:<br>
-a. Ensure amount + fee + possible pool deposit are lower than sender balance
-b. Change the sender unconfirmed balance `(senderAccount.addToUnconfirmedBalanceNQT(-totalAmountNQT);)`
-c. Call `nxt.TransactionType. applyAttachmentUnconfirmed(Transaction, Account)`
+a. Ensure amount + fee + possible pool deposit are lower than sender balance<br>
+b. Change the sender unconfirmed balance (senderAccount.addToUnconfirmedBalanceNQT(-totalAmountNQT);)<br>
+c. Call nxt.TransactionType. applyAttachmentUnconfirmed(Transaction, Account)<br>
 d. If c. fails, undo the change made in b.</td></tr>
 <tr><td>applyAttachmentUnconfirmed</td><td>User defined method. For the asset issuance instance this method only returns true.
 
 <tr><td>apply</td><td>
 Update the sender and recipient confirmed and unconfirmed balance.<br><br>
-What it does:
-
-a. Subtract amount + fee from sender balance
-b. Add amount to recipient balance
-c. call `nxt.TransactionType.applyAttachment( Transaction, Account, Account)`
+What it does:<br><br>
+a. Subtract amount + fee from sender balance<br>
+b. Add amount to recipient balance<br>
+c. call nxt.TransactionType.applyAttachment( Transaction, Account, Account)<br>
 </td></tr>
 <tr><td>applyAttachment</td><td>User defined method. <br><br>
 What it does: (for asset issuance)<br>
