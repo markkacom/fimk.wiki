@@ -181,15 +181,15 @@ To calculate the amount of NQT or the QNT of an asset apply the following formul
 
 ###Sample calculations:
 
-Get 5% (5,000,000) from order total of 100 FIM
-&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100 FIM
-&nbsp;&nbsp;&nbsp;&nbsp;100 * 5,000,000 gives 500,000,000 NQT
-&nbsp;&nbsp;&nbsp;&nbsp;500,000,000 NQT equal's 5 FIM
+Get 5% (5,000,000) from order total of 100 FIM<br>
+&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100 FIM<br>
+&nbsp;&nbsp;&nbsp;&nbsp;100 * 5,000,000 gives 500,000,000 NQT<br>
+&nbsp;&nbsp;&nbsp;&nbsp;500,000,000 NQT equal's 5 FIM<br>
 
-Get 0.0001% (100) from order total of 100 FIM.
-&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100
-&nbsp;&nbsp;&nbsp;&nbsp;100 * 100 gives 10,000 NQT
-&nbsp;&nbsp;&nbsp;&nbsp;10,000 NQT equals 0,0001 FIM
+Get 0.0001% (100) from order total of 100 FIM.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100<br>
+&nbsp;&nbsp;&nbsp;&nbsp;100 * 100 gives 10,000 NQT<br>
+&nbsp;&nbsp;&nbsp;&nbsp;10,000 NQT equals 0,0001 FIM<br>
 
 #Conclusion
 
