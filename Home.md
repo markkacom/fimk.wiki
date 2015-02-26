@@ -15,4 +15,4 @@ Welcome to the FIMKRYPTO community WIKI.
 ## Articles
 
 1. [How to verify GPG signature of version release announcements](GPG_Verify)
-2. Private Assets(Private_Assets)
+2. [Private Assets](Private_Assets)
