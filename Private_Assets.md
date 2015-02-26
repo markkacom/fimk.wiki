@@ -164,122 +164,101 @@ The allowed values for order and trade fee range from 0.000,001 % to  2000% the 
 
 <table>
 <tr><td>Percentage</td><td>Percentage (as stored on disk)</td></tr>
-<tr><td></td><td></td></tr>
-<tr><td></td><td></td></tr>
-<tr><td></td><td></td></tr>
-<tr><td></td><td></td></tr>
-<tr><td></td><td></td></tr>
+<tr><td>2000 %</td><td>2,000,000,000</td></tr>
+<tr><td>100 %</td><td>100,000,000</td></tr>
+<tr><td>10 %</td><td>10,000,000</td></tr>
+<tr><td>1 %</td><td>1,000,000</td></tr>
+<tr><td>0.5 %</td><td>500,000</td></tr>
+<tr><td>0.1 %</td><td>100,000</td></tr>
+<tr><td>0.001 %</td><td>1,000</td></tr>
+<tr><td>0.00001 %</td><td>10</td></tr>
+<tr><td>0.000001 %</td><td>1</td></tr>
 </table>
-
-
-
-2000 %
-2,000,000,000
-100 %
-100,000,000
-10 %
-10,000,000
-1 %
-1,000,000
-0.5 %
-500,000
-0.1 %
-100,000
-0.01 %
-10,000
-0.001 %
-1,000
-0.0001 %
-100
-0.00001 %
-10
-0.000001 %
-1
 
 To calculate the amount of NQT or the QNT of an asset apply the following formula.
 
-(AMOUNT / 100,000,000) * PERCENTAGE = SHARE
+* **(AMOUNT / 100,000,000) * PERCENTAGE = SHARE**
 
-Sample calculations:
+###Sample calculations:
 
-Get 5% (5,000,000) from order total of 100 FIM.
-
-10,000,000,000 NQT / 100,000,000 gives 100.
-100 * 5,000,000 gives 500,000,000 NQT
-500,000,000 NQT equals 5 FIM
+Get 5% (5,000,000) from order total of 100 FIM
+&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100 FIM
+&nbsp;&nbsp;&nbsp;&nbsp;100 * 5,000,000 gives 500,000,000 NQT
+&nbsp;&nbsp;&nbsp;&nbsp;500,000,000 NQT equal's 5 FIM
 
 Get 0.0001% (100) from order total of 100 FIM.
+&nbsp;&nbsp;&nbsp;&nbsp;10,000,000,000 NQT / 100,000,000 gives 100
+&nbsp;&nbsp;&nbsp;&nbsp;100 * 100 gives 10,000 NQT
+&nbsp;&nbsp;&nbsp;&nbsp;10,000 NQT equals 0,0001 FIM
 
-10,000,000,000 NQT / 100,000,000 gives 100.
-100 * 100 gives 10,000 NQT
-10,000 NQT equals 0,0001 FIM
+#Conclusion
 
-Conclusion
+In order to implement private assets we need to perform the following tasks.
 
-In order to implement private assets for FIM we need to perform the following tasks.
+1. Add type field to asset table (set all existing asset types to 0) private assets shall be known as type=1
+  - Create private_asset table
+  - Create UNIQUE INDEX on private_asset -> asset_id, height
+  - CREATE UNIQUE INDEX IF NOT EXISTS asset_id_height_idx ON private_asset (asset_id, height DESC)
+2. Create private_asset_account table
+  - Create UNIQUE INDEX on private_asset_account -> asset_id, account_id & height
+3. nxt.Asset
+  - Add byte getType()
+  - Change all other methods to start accepting the type field but do so within PrivateAsset.isEnabled() tests
+3. nxt.http.IssueAsset
+  - Add support for type parameter
+4. nxt.Attachment.ColoredCoinsAssetIssuance
+  - Add byte getType()
+  - Add support for type field
+5. Create nxt.PrivateAsset
+  - add field privateAssetTable which is a VersionedEntityDbTable - this is linked to private_asset table
+  - add field privateAssetAccountsTable which is also a VersionedEntityDbTable - this is linked to private_asset_account table
+  - add method calculateOrderFeeNQT(asset_id, quantityQNT, priceNQT)
+6. nxt.http.PlaceAskOrder
+  - Add orderFeeNQT field
+    - This must be more or equal to the fee that must be paid to the asset issuer
+7. nxt.http.PlaceBidOrder
+  - Add orderFeeNQT field
+    - This must be more or equal to the fee that must be paid to the asset issuer
+8. nxt.TransactionType.ColoredCoins.ASK_ORDER_PLACEMENT
+  - change applyAttachmentUnconfirmed()
+    - ensure FIM balance is sufficient for pool deposit + fee + extra order fee
+    - lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
+  - change applyAttachment()
+    - transfer the extra order fee from the sender to the asset issuer
+    - ensure the receiver exists!
+9. nxt.TransactionType.ColoredCoins.BID_ORDER_PLACEMENT
+  - change applyAttachmentUnconfirmed()
+    - ensure FIM balance is sufficient for pool deposit + fee + extra order fee
+    - lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
+  - change applyAttachment()
+    - transfer the extra order fee from the sender to the asset issuer
+    - ensure the receiver exists!
+10. Create nxt.MofoTransactions.PRIVATE_ASSET_ADD_ACCOUNT
+  - implement isDuplicate
+  - implement validateAttachment
+  - implement applyAttachment
+    - calls PrivateAsset.addAccount
+11. Create nxt.MofoTransactions.PRIVATE_ASSET_REMOVE_ACCOUNT
+  - implement isDuplicate
+  - implement validateAttachment
+  - implement applyAttachment
+    - calls PrivateAsset.removeAccount
+12. Create nxt.MofoTransactions.PRIVATE_ASSET_SET_FEE
+  - implement isDuplicate
+  - implement validateAttachment
+  - implement applyAttachment
+    - calls PrivateAsset.setFee
+13. Create nxt.MofoAttachments.PrivateAssetAddAccountAttachment
+  - property asset_id
+  - property account
+14. Create nxt.MofoAttachments.PrivateAssetRemoveAccountAttachment
+  - property asset_id
+  - property account
+15. Create nxt.MofoAttachments.PrivateAssetSetFeeAttachment
+  - property asset_id
+  - property order_fee
+  - property trade_fee 
 
-Add type field to asset table (set all existing asset types to 0) private assets shall be known as type=1
-Create private_asset table.
-Create UNIQUE INDEX on private_asset -> asset_id, height
-CREATE UNIQUE INDEX IF NOT EXISTS asset_id_height_idx ON private_asset (asset_id, height DESC)
-Create private_asset_account table
-Create UNIQUE INDEX on private_asset_account -> asset_id, account_id & height
-nxt.Asset
-Add byte getType()
-Change all other methods to start accepting the type field but do so within PrivateAsset.isEnabled() tests
-nxt.http.IssueAsset
-Add support for type parameter
-nxt.Attachment.ColoredCoinsAssetIssuance
-Add byte getType()
-Add support for type field
-Create nxt.PrivateAsset
-add field privateAssetTable which is a VersionedEntityDbTable - this is linked to private_asset table
-add field privateAssetAccountsTable which is also a VersionedEntityDbTable - this is linked to private_asset_account table
-add method calculateOrderFeeNQT(asset_id, quantityQNT, priceNQT)
-nxt.http.PlaceAskOrder
-Add orderFeeNQT field. This must be more or equal to the fee that must be paid to the asset issuer
-nxt.http.PlaceBidOrder
-Add orderFeeNQT field. This must be more or equal to the fee that must be paid to the asset issuer
-nxt.TransactionType.ColoredCoins.ASK_ORDER_PLACEMENT
-change applyAttachmentUnconfirmed()
-ensure FIM balance is sufficient for pool deposit + fee + extra order fee
-lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
-change applyAttachment()
-transfer the extra order fee from the sender to the asset issuer
-ensure the receiver exists!
-nxt.TransactionType.ColoredCoins.BID_ORDER_PLACEMENT
-change applyAttachmentUnconfirmed()
-ensure FIM balance is sufficient for pool deposit + fee + extra order fee
-lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
-change applyAttachment()
-transfer the extra order fee from the sender to the asset issuer
-ensure the receiver exists!
-Create nxt.MofoTransactions.PRIVATE_ASSET_ADD_ACCOUNT
-implement isDuplicate
-implement validateAttachment
-implement applyAttachment
-calls PrivateAsset.addAccount
-Create nxt.MofoTransactions.PRIVATE_ASSET_REMOVE_ACCOUNT
-implement isDuplicate
-implement validateAttachment
-implement applyAttachment
-calls PrivateAsset.removeAccount
-Create nxt.MofoTransactions.PRIVATE_ASSET_SET_FEE
-implement isDuplicate
-implement validateAttachment
-implement applyAttachment
-calls PrivateAsset.setFee
-Create nxt.MofoAttachments.PrivateAssetAddAccountAttachment
-property asset_id
-property account
-Create nxt.MofoAttachments.PrivateAssetRemoveAccountAttachment
-property asset_id
-property account
-Create nxt.MofoAttachments.PrivateAssetSetFeeAttachment
-property asset_id
-property order_fee
-property trade_fee 
-
-Test Plan 
+#Test Plan 
 
 Create tests after implementation.
