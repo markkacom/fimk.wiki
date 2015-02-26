@@ -7,7 +7,7 @@ In order to change the current (1.4.12) NXT AE implementation to enable for Priv
 A private asset is an asset designed for use in financial institutions. The control of who can buy. sell, transfer or receive the asset is with the asset issuer. The asset issuer can at any time add or remove accounts to the list of 'allowed' accounts. The fee paid for placing orders and for each trade can be set by the asset issuer as a percentage of the sum and this fee will be paid to the asset issuer.
 Database
 
-An asset is issued by sending a SUBTYPE_COLORED_COINS_ASSET_ISSUANCE transaction which collects the required fields and stores those in the "asset" table in the database.
+An asset is issued by sending a `SUBTYPE_COLORED_COINS_ASSET_ISSUANCE` transaction which collects the required fields and stores those in the "asset" table in the database.
 
 ```SQL
 CREATE TABLE IF NOT EXISTS asset (db_id IDENTITY, id BIGINT NOT NULL, account_id BIGINT NOT NULL, 
@@ -29,7 +29,7 @@ And since the existing rows cannot have a NULL value update them to.
 UPDATE asset SET type = 0
 ```
 
-Later in the implementation we can interpret a type value of 0 as public and a type value of 1 as a private asset. Using a TINYINT instead of a BOOLEAN allows for addition of other asset types in the future.
+Later in the implementation we can interpret a type value of 0 as public and a type value of 1 as a private asset. Using a `TINYINT` instead of a `BOOLEAN` allows for addition of other asset types in the future.
 
 While Asset definitions are stored in the asset table, asset balances are stored in the account_asset table (which is a versioned entity type table). 
 
@@ -41,28 +41,30 @@ height INT NOT NULL, latest BOOLEAN NOT NULL DEFAULT TRUE)
 
 ##Asset Issuance Transaction
 
-The asset issuance transaction lives at n.T.C.ASSET_ISSUANCE and is a decendant class of TransactionType which is in the file TransactionType.java. TransactionType instances define the behavior of what happens when a transaction becomes unconfirmed, confirmed or becomes unapplied (removed).
-TransactionType Methods
+The asset issuance transaction lives at `n.T.C.ASSET_ISSUANCE` and is a decendant class of `TransactionType` which is in the file TransactionType.java. `TransactionType` instances define the behavior of what happens when a transaction becomes unconfirmed, confirmed or becomes unapplied (removed).
+
+###TransactionType Methods
 
 This is a short overview of the various TransactionType methods and what they are supposed to do.
 
 <table>
 <tr><td>Method</td><td>Description</td></tr>
-<tr><td>applyUnconfirmed</td><td>Called from TransactionImpl.applyUnconfirmed.<br>Which is called from nxt.BlockchainProcessorImpl.accept(BlockImpl) and from nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction).
+<tr><td>applyUnconfirmed</td><td>Called from `TransactionImpl.applyUnconfirmed`.<br>Which is called from `nxt.BlockchainProcessorImpl.accept(BlockImpl)` and from `nxt.TransactionProcessorImpl.processTransaction(UnconfirmedTransaction)`.
 <br><br>
 What it does:<br>
-Ensure amount + fee + possible pool deposit are lower than sender balance<br>
-Change the sender unconfirmed balance (senderAccount.addToUnconfirmedBalanceNQT(-totalAmountNQT);)<br>
-Call nxt.TransactionType. applyAttachmentUnconfirmed(Transaction, Account) <br>
-If c. fails, undo the change made in b.</td></tr>
+a. Ensure amount + fee + possible pool deposit are lower than sender balance
+b. Change the sender unconfirmed balance `(senderAccount.addToUnconfirmedBalanceNQT(-totalAmountNQT);)`
+c. Call `nxt.TransactionType. applyAttachmentUnconfirmed(Transaction, Account)`
+d. If c. fails, undo the change made in b.</td></tr>
 <tr><td>applyAttachmentUnconfirmed</td><td>User defined method. For the asset issuance instance this method only returns true.
 
 <tr><td>apply</td><td>
 Update the sender and recipient confirmed and unconfirmed balance.<br><br>
-What it does:<br>
-Subtract amount + fee from sender balance<br>
-Add amount to recipient balance<br>
-call nxt.TransactionType.applyAttachment( Transaction, Account, Account)
+What it does:
+
+a. Subtract amount + fee from sender balance
+b. Add amount to recipient balance
+c. call `nxt.TransactionType.applyAttachment( Transaction, Account, Account)`
 </td></tr>
 <tr><td>applyAttachment</td><td>User defined method. <br><br>
 What it does: (for asset issuance)<br>
