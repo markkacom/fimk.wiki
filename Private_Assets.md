@@ -224,18 +224,13 @@ In order to implement private assets we need to perform the following tasks.
     - This must be more or equal to the fee that must be paid to the asset issuer
 8. nxt.TransactionType.ColoredCoins.ASK_ORDER_PLACEMENT
   - change applyAttachmentUnconfirmed()
-    - ensure FIM balance is sufficient for pool deposit + fee + extra order fee
-    - lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
+    - lock extra order fee (see nxt.TransactionType.applyUnconfirmed) **!! IF NEEDED..**
   - change applyAttachment()
     - transfer the extra order fee from the sender to the asset issuer
     - ensure the receiver exists!
 9. nxt.TransactionType.ColoredCoins.BID_ORDER_PLACEMENT
-  - change applyAttachmentUnconfirmed()
-    - ensure FIM balance is sufficient for pool deposit + fee + extra order fee
-    - lock extra order fee (see nxt.TransactionType.applyUnconfirmed)
   - change applyAttachment()
-    - transfer the extra order fee from the sender to the asset issuer
-    - ensure the receiver exists!
+    - transfer the order fee percentage asset QNT from the received assets to the asset issuer
 10. Create nxt.MofoTransactions.PRIVATE_ASSET_ADD_ACCOUNT
   - implement isDuplicate
   - implement validateAttachment
